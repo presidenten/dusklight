@@ -29,16 +29,16 @@ if [[ "$BEHIND" -eq 0 ]]; then
 fi
 
 # Warn before merging if upstream moved the aurora submodule pointer — that
-# needs the manual rebase procedure from docs/dualscreen-fork.md.
+# needs the aurora bump procedure from docs/dualscreen-fork.md.
 if ! git diff --quiet HEAD upstream/main -- extern/aurora; then
   NEW_SHA=$(git rev-parse upstream/main:extern/aurora)
   echo ""
   echo "!! Upstream moved extern/aurora to ${NEW_SHA}."
-  echo "!! After the merge, rebase the aux-window branch onto it:"
-  echo "!!   cd extern/aurora && git fetch upstream && git rebase ${NEW_SHA} aux-window"
-  echo "!!   git push -f origin aux-window && cd ../.."
+  echo "!! After the merge, merge it into the aux-window-dualscreen branch:"
+  echo "!!   cd extern/aurora && git fetch upstream && git checkout aux-window-dualscreen"
+  echo "!!   git merge ${NEW_SHA} && git push origin aux-window-dualscreen && cd ../.."
   echo "!!   git add extern/aurora && git commit"
-  echo "!! (Keep .gitmodules pointing at igawa6/aurora if the merge touches it.)"
+  echo "!! (Keep .gitmodules pointing at presidenten/aurora if the merge touches it.)"
   echo ""
 fi
 

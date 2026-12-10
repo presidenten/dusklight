@@ -16,9 +16,11 @@ the WiFiHDMI app (an untrusted VirtualDisplay).
 | `upstream` | TwilitRealm/dusklight | original Dusklight (`main`, tags `vX.Y.Z`) |
 
 - `dual-screen-v2` is the main branch. Never commit to it directly — work on a branch.
-- `extern/aurora` points at **igawa6/aurora** (`.gitmodules`), which we cannot push to.
-  Any Aurora commit we make exists only locally until it is pushed to a repo we control;
-  a superproject commit referencing it breaks other clones ("not our ref").
+- `extern/aurora` points at **presidenten/aurora**, branch `aux-window-dualscreen`
+  (forked from igawa6/aurora's branch of the same name). In the submodule, `origin` is our
+  fork, `igawa6` the one we forked from, `upstream` encounter/aurora. Push the Aurora
+  branch **before** the superproject commit that points at it, or other clones fail with
+  "not our ref".
 - `/workspace/dusklight` (if present) is a scratch clone of igawa6/dusklight where the
   WiFiHDMI Swap Screens fix was first developed. Its changes were curated into this fork;
   the pieces missing here were left out on purpose. This repo is the source of truth.
@@ -81,13 +83,12 @@ Merge, never rebase: `dual-screen-v2` is published and the history already uses 
    `--merge` build step needs the desktop toolchain, so merge by hand here.
 2. In a branch: `git merge --no-ff upstream/main`. Conflicts land in the files listed in
    `docs/dualscreen-fork.md`.
-3. If upstream moved `extern/aurora`: in `extern/aurora`, fetch
-   `https://github.com/encounter/aurora.git`, branch from our current pointer, **merge**
-   upstream's new SHA, then record the result in the superproject. Read the full hash
-   with `git -C extern/aurora rev-parse HEAD` and set it with
+3. If upstream moved `extern/aurora`: on `aux-window-dualscreen` in `extern/aurora`,
+   `git fetch upstream` and **merge** upstream's new SHA (no rebase, no force-push — the
+   branch is published). Record it with `git add extern/aurora`; if a conflict blocks
+   that, read the hash with `git -C extern/aurora rev-parse HEAD` and use
    `git update-index --cacheinfo 160000,<hash>,extern/aurora` — never type a hash by hand.
-   The rebase + `push -f origin aux-window` steps in `docs/dualscreen-fork.md` only work
-   for igawa6.
+   Push order: `git -C extern/aurora push origin aux-window-dualscreen`, then the fork.
 4. `src/dusk/settings.h`: fork ConfigVars must stay at the **end** of their struct.
    Mods are compiled against upstream headers; a fork field mid-struct shifts every later
    offset. Upstream's own new fields go where upstream put them.
