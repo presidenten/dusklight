@@ -40,7 +40,16 @@ bool divert_stub_messages(const borealis::log::Message& message) {
 void dusk::InitializeLogging(
     const std::filesystem::path& cacheDir, const borealis::cli::StandardOptions& standard) {
     borealis::log::Options options{};
+#if defined(__ANDROID__)
+    // Quiet by default on a handheld: Debug floods logcat and the log file
+    // (one warning per unaligned replacement texture, per load). Errors and
+    // fatals still land, for crash reports. --log-level overrides, e.g.
+    //   adb shell am start -n <pkg>/dev.twilitrealm.dusk.DuskActivity \
+    //     --es borealis_args "--log-level debug"
+    options.level = borealis::LogLevel::Error;
+#else
     options.level = borealis::LogLevel::Debug;
+#endif
     options.fileDirectory = cacheDir.empty() ? std::filesystem::path{} : cacheDir / "logs";
     options.filePrefix = "dusklight";
     options.legacyFilePrefixes = {"dusk"};
