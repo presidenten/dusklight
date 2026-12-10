@@ -9,7 +9,9 @@ ext.borealisAndroid = [
     borealisDir: borealisDir,
     propertiesFile: new File(duskRepoDir, 'build/android-arm64/borealis-android.properties'),
     namespace: 'dev.twilitrealm.dusk',
-    applicationId: 'dev.twilitrealm.dusk',
+    // -PduskApplicationId=... installs a test build beside the released one: an APK
+    // signed with a different key cannot replace it, and uninstalling deletes the saves.
+    applicationId: project.findProperty('duskApplicationId') ?: 'dev.twilitrealm.dusk',
     abis: ['arm64-v8a'],
     assets: [
         [

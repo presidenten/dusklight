@@ -123,5 +123,6 @@ step may live inside a companion code path.** Any change touching
 `extern/aurora/lib/aurora.cpp`'s `end_frame`, `aux_window.cpp`, or the
 `beginHudCapture`/`endHudCapture` bracket needs both cases run.
 
-Android build: stage the JNI libs, `gradlew :app:assembleRelease`, then
-zipalign + apksigner with your own keystore.
+Android build: `ci/android-docker/build.sh` builds a debug APK in Docker
+(see `CLAUDE.md`). For a release build: stage the JNI libs,
+`gradlew :app:assembleRelease`, then zipalign + apksigner with your own keystore.
