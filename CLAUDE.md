@@ -1,8 +1,9 @@
 # Dusklight dual-screen fork — agent notes
 
 Android dual-screen fork of Dusklight (reimplementation of Twilight Princess). The second
-screen shows a companion HUD/map/items panel; target device is the AYN Thor, plus TVs via
-the WiFiHDMI app (an untrusted VirtualDisplay).
+screen shows a companion HUD/map/items panel; target devices are dual-screen handhelds
+(AYN Thor; the user plays on an Odin 2 Portal), plus TVs via the WiFiHDMI app (an untrusted
+VirtualDisplay).
 
 - Architecture, the upstream-file touchpoint table and smoke tests: `docs/dualscreen-fork.md`
 - Desktop build prerequisites: `docs/building.md`
@@ -16,6 +17,15 @@ the WiFiHDMI app (an untrusted VirtualDisplay).
 | `upstream` | TwilitRealm/dusklight | original Dusklight (`main`, tags `vX.Y.Z`) |
 
 - `dual-screen-v2` is the main branch. Never commit to it directly — work on a branch.
+- Current work: `fix/swap-screens` (pushed) — Swap Screens for WiFiHDMI, upstream main
+  post-v2.0.3, the Docker build. Confirmed working on the device 2026-12-10. **No PR into
+  `dual-screen-v2` until the user goes live with WiFiHDMI** — don't open one unasked.
+- Commit with the configured identity (`3883897+presidenten@users.noreply.github.com`).
+  Never pass `-c user.email=...`: GitHub rejects pushes carrying the private address
+  (GH007), and fixing it means rewriting history — including the aurora commit, whose new
+  hash ripples into every superproject commit.
+- The user does the pushes. Push the aurora branch first, then the fork, then verify with
+  a fresh `git clone` + `git submodule update --init extern/aurora` from GitHub.
 - `extern/aurora` points at **presidenten/aurora**, branch `aux-window-dualscreen`
   (forked from igawa6/aurora's branch of the same name). In the submodule, `origin` is our
   fork, `igawa6` the one we forked from, `upstream` encounter/aurora. Push the Aurora
@@ -69,6 +79,26 @@ build of ours can upgrade those, release or debug.
     < dist/dusklight-debug.apk
   ```
   The script's closing `APK (<id>)` line only echoes `APP_ID`; trust `aapt2`.
+- Logging: Android defaults to Error level (`src/dusk/logging.cpp`); Debug floods logcat.
+
+## On the device
+
+`adb` is not available in the dev container — give the user commands to run on their Mac
+(the repo is at `~/kod/prime/workspace/references/dusklight-fork` there):
+
+```bash
+adb shell pm list packages | grep -i dusk                 # expect dev.twilitrealm.dusk.test
+adb install -r ~/kod/prime/workspace/references/dusklight-fork/dist/dusklight-debug.apk
+adb shell am start -n dev.twilitrealm.dusk.test/dev.twilitrealm.dusk.DuskActivity \
+  --es borealis_args "--log-level debug"                  # full logging for a bug hunt
+```
+
+To compare signing keys, have the user `adb pull` the installed APK (path from
+`adb shell pm path <pkg>`) into `dist/` and run `apksigner verify --print-certs` in the
+build image. Never suggest uninstalling to get past a key mismatch — it deletes the saves.
+
+## Dev container limits
+
 - A Linux desktop build is not possible in the dev container: no root (`sudo` is blocked
   by no-new-privileges), so the X11/Vulkan/ALSA dev packages cannot be installed. Use the
   Docker build to check that code compiles.
@@ -101,5 +131,8 @@ Merge, never rebase: `dual-screen-v2` is published and the history already uses 
   output, not only `tail`.
 - Untracked local tooling is hidden via `.git/info/exclude` (`/dist/`, `/.debug-keystore/`).
   Check it before assuming a file is absent or tracked.
+- This checkout began as a shallow single-branch clone; it is unshallowed and `origin`
+  now fetches all branches. If history looks truncated (5 commits), run
+  `git fetch --unshallow origin`.
 - Android behaviour (dual screen, Swap Screens, WiFiHDMI TV) can only be verified on the
   device: build, hand the APK over, and list what to check.
